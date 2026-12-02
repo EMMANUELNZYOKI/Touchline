@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/table";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { EmptyState } from "@/components/DataCards";
-import { POSITIONS, calculateAge, ratingTone } from "@/lib/skills";
+import { POSITIONS, calculateAge, ratingTone, teamCategoryForDateOfBirth } from "@/lib/skills";
 import type { PlayerRow } from "@/lib/api";
 
 interface Props {
@@ -195,7 +195,7 @@ export function PlayersTable({ players, area, showCoach, emptyAction }: Props) {
                       {calculateAge(player.date_of_birth) ?? "—"}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {player.team_category ?? "—"}
+                      {teamCategoryForDateOfBirth(player.date_of_birth) ?? "—"}
                     </TableCell>
                     {showCoach && (
                       <TableCell className="text-muted-foreground">{player.coachName}</TableCell>

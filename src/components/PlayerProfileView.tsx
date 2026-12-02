@@ -100,16 +100,16 @@ export function PlayerProfileView({
             <Field label="Season" value={player.season} />
             <Field label="Date of birth" value={player.date_of_birth} />
             <Field label="Gender" value={player.gender} />
-            {canViewSensitive && <Field label="Phone" value={player.phone} />}
+            {canViewSensitive && <Field label="Phone number" value={player.phone} />}
             <Field label="Height (cm)" value={player.height} />
             <Field label="Weight (kg)" value={player.weight} />
             <Field label="Preferred foot" value={player.preferred_foot} />
             {canViewSensitive && (
               <>
-                <Field label="Parent / guardian 1" value={player.parent_name} />
-                <Field label="Parent / guardian 1 phone" value={player.parent_phone} />
-                <Field label="Parent / guardian 2" value={player.parent_name_2} />
-                <Field label="Parent / guardian 2 phone" value={player.parent_phone_2} />
+                <Field label="Parent / guardian name" value={player.parent_name} />
+                <Field label="Parent / guardian phone number" value={player.parent_phone} />
+                <Field label="Parent / guardian name" value={player.parent_name_2} />
+                <Field label="Parent / guardian phone number" value={player.parent_phone_2} />
               </>
             )}
             <div className="col-span-2 sm:col-span-3">

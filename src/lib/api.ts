@@ -454,6 +454,7 @@ export async function fetchPlayers(options?: { coachId?: string; includeSensitiv
 
   return ((playersRes.data ?? []) as unknown as Player[]).map<PlayerRow>((player) => ({
     ...player,
+    team_category: teamCategoryForDateOfBirth(player.date_of_birth),
     // A profile edit must not make an existing evaluation disappear. Prefer the
     // current player period when it exists, otherwise keep the latest snapshot
     // attached to the player so the roster still reports "Evaluated".
@@ -489,7 +490,11 @@ export async function fetchPlayer(playerId: string, options?: { includeSensitive
   if (evaluatedIdsRes.error) throw evaluatedIdsRes.error;
   if (!playerRes.data) return null;
 
-  const player = playerRes.data as unknown as Player;
+  const rawPlayer = playerRes.data as unknown as Player;
+  const player = {
+    ...rawPlayer,
+    team_category: teamCategoryForDateOfBirth(rawPlayer.date_of_birth),
+  };
   const academyId = (playerRes.data as { academy_id?: string }).academy_id;
   const evaluations = (evalRes.data ?? []) as unknown as Evaluation[];
   const currentSeason = academyId ? await fetchCurrentAcademySeason(academyId) : null;

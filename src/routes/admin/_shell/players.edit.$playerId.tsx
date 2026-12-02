@@ -216,11 +216,11 @@ function EditPlayerPage() {
               </SelectContent>
             </Select>
           </div>
-          {field("Player phone", "phone")}
-          {field("Parent / guardian 1 name", "parent_name")}
-          {field("Parent / guardian 1 phone", "parent_phone")}
-          {field("Parent / guardian 2 name", "parent_name_2")}
-          {field("Parent / guardian 2 phone", "parent_phone_2")}
+          {field("Player phone number", "phone")}
+          {field("Parent / guardian name", "parent_name")}
+          {field("Parent / guardian phone number", "parent_phone")}
+          {field("Parent / guardian name", "parent_name_2")}
+          {field("Parent / guardian phone number", "parent_phone_2")}
         </CardContent>
       </Card>
 
