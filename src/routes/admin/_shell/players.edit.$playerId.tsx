@@ -27,7 +27,7 @@ import {
   uploadPlayerPhoto,
   type PlayerInput,
 } from "@/lib/api";
-import { GENDERS, POSITIONS, PREFERRED_FOOT } from "@/lib/skills";
+import { GENDERS, POSITIONS, PREFERRED_FOOT, teamCategoryForDateOfBirth } from "@/lib/skills";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/admin/_shell/players/edit/$playerId")({
@@ -48,7 +48,8 @@ function playerInputFromPlayer(
     phone: player.phone,
     parent_name: player.parent_name,
     parent_phone: player.parent_phone,
-    emergency_contact: player.emergency_contact,
+    parent_name_2: player.parent_name_2,
+    parent_phone_2: player.parent_phone_2,
     position: player.position,
     secondary_position: player.secondary_position,
     preferred_foot: player.preferred_foot,
@@ -83,7 +84,17 @@ function EditPlayerPage() {
   }, [data?.player]);
 
   const set = <K extends keyof PlayerInput>(key: K, value: PlayerInput[K]) =>
-    setPlayer((current) => (current ? { ...current, [key]: value } : current));
+    setPlayer((current) =>
+      current
+        ? {
+            ...current,
+            [key]: value,
+            ...(key === "date_of_birth"
+              ? { team_category: teamCategoryForDateOfBirth(value as string | null) }
+              : {}),
+          }
+        : current,
+    );
 
   const field = (label: string, key: keyof PlayerInput, type = "text") => (
     <div className="grid gap-2" key={key}>
@@ -206,9 +217,10 @@ function EditPlayerPage() {
             </Select>
           </div>
           {field("Player phone", "phone")}
-          {field("Parent / guardian name", "parent_name")}
-          {field("Parent / guardian phone", "parent_phone")}
-          {field("Emergency contact", "emergency_contact")}
+          {field("Parent / guardian 1 name", "parent_name")}
+          {field("Parent / guardian 1 phone", "parent_phone")}
+          {field("Parent / guardian 2 name", "parent_name_2")}
+          {field("Parent / guardian 2 phone", "parent_phone_2")}
         </CardContent>
       </Card>
 
@@ -250,15 +262,9 @@ function EditPlayerPage() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="team-category">Category / team</Label>
-            <Input
-              id="team-category"
-              maxLength={80}
-              placeholder="e.g. Under 7, Under 11, Seniors"
-              value={player.team_category ?? ""}
-              onChange={(event) => set("team_category", event.target.value || null)}
-            />
+            <Input id="team-category" value={player.team_category ?? ""} readOnly />
             <p className="text-muted-foreground text-xs">
-              Enter the team or category naming used by your academy.
+              Automatically assigned from the player's date of birth.
             </p>
           </div>
           {field("Jersey number", "jersey_number", "number")}

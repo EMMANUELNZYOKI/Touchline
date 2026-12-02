@@ -36,7 +36,7 @@ function EvaluatePlayerPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["player", playerId],
-    queryFn: () => fetchPlayer(playerId),
+    queryFn: () => fetchPlayer(playerId, { includeSensitive: false }),
   });
 
   const [skills, setSkills] = useState(emptySkillState());

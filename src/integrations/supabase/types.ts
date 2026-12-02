@@ -100,7 +100,6 @@ export type Database = {
           coach_id: string | null;
           created_at: string;
           date_of_birth: string | null;
-          emergency_contact: string | null;
           first_name: string;
           gender: string | null;
           height: number | null;
@@ -110,6 +109,8 @@ export type Database = {
           medical_notes: string | null;
           parent_name: string | null;
           parent_phone: string | null;
+          parent_name_2: string | null;
+          parent_phone_2: string | null;
           phone: string | null;
           player_photo: string | null;
           position: string | null;
@@ -125,7 +126,6 @@ export type Database = {
           coach_id?: string | null;
           created_at?: string;
           date_of_birth?: string | null;
-          emergency_contact?: string | null;
           first_name: string;
           gender?: string | null;
           height?: number | null;
@@ -135,6 +135,8 @@ export type Database = {
           medical_notes?: string | null;
           parent_name?: string | null;
           parent_phone?: string | null;
+          parent_name_2?: string | null;
+          parent_phone_2?: string | null;
           phone?: string | null;
           player_photo?: string | null;
           position?: string | null;
@@ -150,7 +152,6 @@ export type Database = {
           coach_id?: string | null;
           created_at?: string;
           date_of_birth?: string | null;
-          emergency_contact?: string | null;
           first_name?: string;
           gender?: string | null;
           height?: number | null;
@@ -160,6 +161,8 @@ export type Database = {
           medical_notes?: string | null;
           parent_name?: string | null;
           parent_phone?: string | null;
+          parent_name_2?: string | null;
+          parent_phone_2?: string | null;
           phone?: string | null;
           player_photo?: string | null;
           position?: string | null;

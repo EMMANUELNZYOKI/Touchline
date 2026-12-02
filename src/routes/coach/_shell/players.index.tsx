@@ -14,7 +14,7 @@ export const Route = createFileRoute("/coach/_shell/players/")({
 function CoachPlayersPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["players", "all"],
-    queryFn: () => fetchPlayers(),
+    queryFn: () => fetchPlayers({ includeSensitive: false }),
   });
 
   return (

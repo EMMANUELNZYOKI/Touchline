@@ -159,6 +159,7 @@ export function PlayersTable({ players, area, showCoach, emptyAction }: Props) {
                   <TableHead>Player</TableHead>
                   <TableHead>Position</TableHead>
                   <TableHead className="text-center">Age</TableHead>
+                  <TableHead>Category / Team</TableHead>
                   {showCoach && <TableHead>Coach</TableHead>}
                   <TableHead>{area === "coach" ? "Evaluation status" : "Overall"}</TableHead>
                   <TableHead>Registered</TableHead>
@@ -192,6 +193,9 @@ export function PlayersTable({ players, area, showCoach, emptyAction }: Props) {
                     </TableCell>
                     <TableCell className="text-center">
                       {calculateAge(player.date_of_birth) ?? "—"}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {player.team_category ?? "—"}
                     </TableCell>
                     {showCoach && (
                       <TableCell className="text-muted-foreground">{player.coachName}</TableCell>
@@ -252,7 +256,7 @@ export function PlayersTable({ players, area, showCoach, emptyAction }: Props) {
                 {rows.length === 0 && (
                   <TableRow>
                     <TableCell
-                      colSpan={showCoach ? 7 : 6}
+                      colSpan={showCoach ? 8 : 7}
                       className="text-muted-foreground py-10 text-center"
                     >
                       No players match your filters.

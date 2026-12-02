@@ -17,7 +17,7 @@ function CoachPlayerProfile() {
   const { playerId } = Route.useParams();
   const { data, isLoading } = useQuery({
     queryKey: ["player", playerId],
-    queryFn: () => fetchPlayer(playerId),
+    queryFn: () => fetchPlayer(playerId, { includeSensitive: false }),
   });
 
   if (isLoading) return <LoadingBlock label="Loading player profile…" />;
@@ -52,6 +52,7 @@ function CoachPlayerProfile() {
         player={data.player}
         evaluation={data.evaluation}
         hasEvaluation={data.hasEvaluation}
+        canViewSensitive={false}
         coachName={data.coachName}
         coachEmail={data.coachEmail}
       />

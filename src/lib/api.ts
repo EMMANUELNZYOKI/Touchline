@@ -2,7 +2,12 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import type { Evaluation, Player, Profile } from "./types";
 import { callTouchlineApi } from "./next-server-fn";
-import { SKILL_CATEGORIES, averageScore, type SkillState } from "./skills";
+import {
+  SKILL_CATEGORIES,
+  averageScore,
+  teamCategoryForDateOfBirth,
+  type SkillState,
+} from "./skills";
 
 // Storage bucket configuration
 const BUCKET_NAME = process.env["NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET"] || "players";
@@ -420,8 +425,14 @@ export interface PlayerRow extends Player {
   coachName: string;
 }
 
-export async function fetchPlayers(options?: { coachId?: string }) {
-  let query = supabase.from("players").select("*").order("created_at", { ascending: false });
+const PLAYER_SAFE_COLUMNS =
+  "id, coach_id, first_name, last_name, date_of_birth, gender, season, team_category, position, secondary_position, preferred_foot, jersey_number, player_photo, height, weight, medical_notes, created_at, updated_at";
+
+export async function fetchPlayers(options?: { coachId?: string; includeSensitive?: boolean }) {
+  let query = supabase
+    .from("players")
+    .select(options?.includeSensitive === false ? PLAYER_SAFE_COLUMNS : "*")
+    .order("created_at", { ascending: false });
   if (options?.coachId) query = query.eq("coach_id", options.coachId);
 
   const [playersRes, evalsRes, profilesRes, evaluatedIdsRes, seasons] = await Promise.all([
@@ -459,9 +470,13 @@ export async function fetchPlayers(options?: { coachId?: string }) {
   }));
 }
 
-export async function fetchPlayer(playerId: string) {
+export async function fetchPlayer(playerId: string, options?: { includeSensitive?: boolean }) {
   const [playerRes, evalRes, evaluatedIdsRes] = await Promise.all([
-    supabase.from("players").select("*").eq("id", playerId).maybeSingle(),
+    supabase
+      .from("players")
+      .select(options?.includeSensitive === false ? PLAYER_SAFE_COLUMNS : "*")
+      .eq("id", playerId)
+      .maybeSingle(),
     supabase
       .from("player_evaluations")
       .select("*")
@@ -591,11 +606,12 @@ export async function registerPlayer(input: { player: PlayerInput }) {
     date_of_birth: player.date_of_birth || null,
     gender: player.gender || null,
     season: player.season || null,
-    team_category: player.team_category || null,
+    team_category: teamCategoryForDateOfBirth(player.date_of_birth) ?? null,
     phone: player.phone || null,
     parent_name: player.parent_name || null,
     parent_phone: player.parent_phone || null,
-    emergency_contact: player.emergency_contact || null,
+    parent_name_2: player.parent_name_2 || null,
+    parent_phone_2: player.parent_phone_2 || null,
     position: player.position || null,
     secondary_position: player.secondary_position || null,
     preferred_foot: player.preferred_foot || null,
@@ -627,11 +643,12 @@ export async function createPlayerWithEvaluation(input: {
     date_of_birth: input.player.date_of_birth || null,
     gender: input.player.gender || null,
     season: input.player.season || null,
-    team_category: input.player.team_category || null,
+    team_category: teamCategoryForDateOfBirth(input.player.date_of_birth) ?? null,
     phone: input.player.phone || null,
     parent_name: input.player.parent_name || null,
     parent_phone: input.player.parent_phone || null,
-    emergency_contact: input.player.emergency_contact || null,
+    parent_name_2: input.player.parent_name_2 || null,
+    parent_phone_2: input.player.parent_phone_2 || null,
     position: input.player.position || null,
     preferred_foot: input.player.preferred_foot || null,
     jersey_number: input.player.jersey_number ? Number(input.player.jersey_number) : null,
@@ -683,7 +700,13 @@ export async function createPlayerWithEvaluation(input: {
 }
 
 export async function updatePlayer(playerId: string, player: Partial<PlayerInput>) {
-  const { error } = await supabase.from("players").update(player).eq("id", playerId);
+  const payload = {
+    ...player,
+    ...(Object.prototype.hasOwnProperty.call(player, "date_of_birth")
+      ? { team_category: teamCategoryForDateOfBirth(player.date_of_birth ?? null) }
+      : {}),
+  };
+  const { error } = await supabase.from("players").update(payload).eq("id", playerId);
   if (error) throw error;
 }
 

@@ -28,7 +28,8 @@ export interface Player {
   phone: string | null;
   parent_name: string | null;
   parent_phone: string | null;
-  emergency_contact: string | null;
+  parent_name_2: string | null;
+  parent_phone_2: string | null;
   position: string | null;
   secondary_position: string | null;
   preferred_foot: string | null;

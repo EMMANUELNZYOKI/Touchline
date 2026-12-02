@@ -17,6 +17,7 @@ interface Props {
   player: Player;
   evaluation: Evaluation | null;
   hasEvaluation?: boolean;
+  canViewSensitive?: boolean;
   coachName: string;
   coachEmail?: string;
 }
@@ -36,6 +37,7 @@ export function PlayerProfileView({
   player,
   evaluation,
   hasEvaluation = Boolean(evaluation),
+  canViewSensitive = true,
   coachName,
   coachEmail,
 }: Props) {
@@ -98,13 +100,18 @@ export function PlayerProfileView({
             <Field label="Season" value={player.season} />
             <Field label="Date of birth" value={player.date_of_birth} />
             <Field label="Gender" value={player.gender} />
-            <Field label="Phone" value={player.phone} />
+            {canViewSensitive && <Field label="Phone" value={player.phone} />}
             <Field label="Height (cm)" value={player.height} />
             <Field label="Weight (kg)" value={player.weight} />
             <Field label="Preferred foot" value={player.preferred_foot} />
-            <Field label="Guardian" value={player.parent_name} />
-            <Field label="Guardian phone" value={player.parent_phone} />
-            <Field label="Emergency contact" value={player.emergency_contact} />
+            {canViewSensitive && (
+              <>
+                <Field label="Parent / guardian 1" value={player.parent_name} />
+                <Field label="Parent / guardian 1 phone" value={player.parent_phone} />
+                <Field label="Parent / guardian 2" value={player.parent_name_2} />
+                <Field label="Parent / guardian 2 phone" value={player.parent_phone_2} />
+              </>
+            )}
             <div className="col-span-2 sm:col-span-3">
               <Field label="Medical notes" value={player.medical_notes} />
             </div>

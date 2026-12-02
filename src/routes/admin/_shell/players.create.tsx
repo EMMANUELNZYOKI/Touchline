@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { logAdminActivity, registerPlayer, uploadPlayerPhoto, type PlayerInput } from "@/lib/api";
-import { GENDERS, POSITIONS, PREFERRED_FOOT } from "@/lib/skills";
+import { GENDERS, POSITIONS, PREFERRED_FOOT, teamCategoryForDateOfBirth } from "@/lib/skills";
 import { useAuth } from "@/lib/auth";
 import { UpgradeDialog } from "@/components/UpgradeDialog";
 import { isPackageLimitError } from "@/lib/package-limits";
@@ -38,7 +38,8 @@ const blank: PlayerInput = {
   phone: null,
   parent_name: null,
   parent_phone: null,
-  emergency_contact: null,
+  parent_name_2: null,
+  parent_phone_2: null,
   position: null,
   secondary_position: null,
   preferred_foot: null,
@@ -58,7 +59,13 @@ function CreatePlayerPage() {
   const [saving, setSaving] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const set = <K extends keyof PlayerInput>(key: K, value: PlayerInput[K]) =>
-    setPlayer((p) => ({ ...p, [key]: value }));
+    setPlayer((p) => ({
+      ...p,
+      [key]: value,
+      ...(key === "date_of_birth"
+        ? { team_category: teamCategoryForDateOfBirth(value as string | null) }
+        : {}),
+    }));
   const field = (label: string, key: keyof PlayerInput, type = "text") => (
     <div className="grid gap-2" key={key}>
       <Label>{label}</Label>
@@ -168,9 +175,10 @@ function CreatePlayerPage() {
             </Select>
           </div>
           {field("Player phone", "phone")}
-          {field("Parent / guardian name", "parent_name")}
-          {field("Parent / guardian phone", "parent_phone")}
-          {field("Emergency contact", "emergency_contact")}
+          {field("Parent / guardian 1 name", "parent_name")}
+          {field("Parent / guardian 1 phone", "parent_phone")}
+          {field("Parent / guardian 2 name", "parent_name_2")}
+          {field("Parent / guardian 2 phone", "parent_phone_2")}
         </CardContent>
       </Card>
       <Card>
@@ -244,15 +252,9 @@ function CreatePlayerPage() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="team-category">Category / team</Label>
-            <Input
-              id="team-category"
-              maxLength={80}
-              placeholder="e.g. Under 7, Under 11, Seniors"
-              value={player.team_category ?? ""}
-              onChange={(event) => set("team_category", event.target.value || null)}
-            />
+            <Input id="team-category" value={player.team_category ?? ""} readOnly />
             <p className="text-muted-foreground text-xs">
-              Enter the team or category naming used by your academy.
+              Automatically assigned from the player's date of birth.
             </p>
           </div>
           {field("Jersey number", "jersey_number", "number")}

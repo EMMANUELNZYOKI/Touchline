@@ -25,7 +25,7 @@ export const Route = createFileRoute("/coach/_shell/evaluations")({
 function CoachEvaluationsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["players", "all"],
-    queryFn: () => fetchPlayers(),
+    queryFn: () => fetchPlayers({ includeSensitive: false }),
   });
 
   if (isLoading || !data) return <LoadingBlock label="Loading evaluations…" />;

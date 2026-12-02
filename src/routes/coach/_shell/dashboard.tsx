@@ -22,7 +22,7 @@ function CoachDashboard() {
   const { profile } = useAuth();
   const { data, isLoading } = useQuery({
     queryKey: ["players", "all"],
-    queryFn: () => fetchPlayers(),
+    queryFn: () => fetchPlayers({ includeSensitive: false }),
   });
 
   if (isLoading || !data) return <LoadingBlock label="Loading registered players…" />;
