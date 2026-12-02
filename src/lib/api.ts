@@ -61,6 +61,11 @@ export async function fetchCurrentAcademySeason(academyId: string) {
   return (dated as AcademySeason | null) ?? null;
 }
 
+export async function fetchMyCurrentAcademySeason() {
+  const academy = await fetchMyAcademyProfile();
+  return fetchCurrentAcademySeason(academy.id);
+}
+
 export async function createAcademySeason(input: {
   academyId: string;
   name: string;
@@ -605,12 +610,16 @@ export interface AssessmentInput {
 
 export async function registerPlayer(input: { player: PlayerInput }) {
   const player = input.player;
+  const currentSeason = await fetchMyCurrentAcademySeason();
+  if (!currentSeason) {
+    throw new Error("Create and activate an academy season before creating a player.");
+  }
   const payload = {
     first_name: player.first_name.trim(),
     last_name: player.last_name.trim(),
     date_of_birth: player.date_of_birth || null,
     gender: player.gender || null,
-    season: player.season || null,
+    season: currentSeason.name,
     team_category: teamCategoryForDateOfBirth(player.date_of_birth) ?? null,
     phone: player.phone || null,
     parent_name: player.parent_name || null,

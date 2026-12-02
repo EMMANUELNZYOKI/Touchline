@@ -1,9 +1,9 @@
 "use client";
 
 import { createFileRoute, Link, useNavigate } from "@/lib/next-router-compat";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { logAdminActivity, registerPlayer, uploadPlayerPhoto, type PlayerInput } from "@/lib/api";
+import {
+  fetchMyCurrentAcademySeason,
+  logAdminActivity,
+  registerPlayer,
+  uploadPlayerPhoto,
+  type PlayerInput,
+} from "@/lib/api";
 import { GENDERS, POSITIONS, PREFERRED_FOOT, teamCategoryForDateOfBirth } from "@/lib/skills";
 import { useAuth } from "@/lib/auth";
 import { UpgradeDialog } from "@/components/UpgradeDialog";
@@ -58,6 +64,19 @@ function CreatePlayerPage() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const seasonQuery = useQuery({
+    queryKey: ["my-current-academy-season"],
+    queryFn: fetchMyCurrentAcademySeason,
+    refetchOnMount: "always",
+  });
+  const currentSeason = seasonQuery.data;
+
+  useEffect(() => {
+    if (currentSeason) {
+      setPlayer((current) => ({ ...current, season: currentSeason.name }));
+    }
+  }, [currentSeason]);
+
   const set = <K extends keyof PlayerInput>(key: K, value: PlayerInput[K]) =>
     setPlayer((p) => ({
       ...p,
@@ -241,14 +260,25 @@ function CreatePlayerPage() {
             <Label htmlFor="season">Season</Label>
             <Input
               id="season"
-              maxLength={80}
-              placeholder="e.g. January to May"
-              value={player.season ?? ""}
-              onChange={(event) => set("season", event.target.value || null)}
+              value={
+                seasonQuery.isPending ? "Loading current season…" : (currentSeason?.name ?? "")
+              }
+              readOnly
+              placeholder="No active season configured"
             />
             <p className="text-muted-foreground text-xs">
-              Enter the season format used by your academy.
+              Automatically detected from the active season in Settings → Seasons.
             </p>
+            {seasonQuery.isError && (
+              <p className="text-destructive text-xs">
+                Could not load the active season. Refresh the page and try again.
+              </p>
+            )}
+            {!seasonQuery.isPending && !seasonQuery.isError && !currentSeason && (
+              <p className="text-destructive text-xs">
+                Create and activate a season in Settings → Seasons before creating a player.
+              </p>
+            )}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="team-category">Category / team</Label>
@@ -294,7 +324,11 @@ function CreatePlayerPage() {
           </div>
         </CardContent>
       </Card>
-      <Button onClick={submit} disabled={saving} className="h-12">
+      <Button
+        onClick={submit}
+        disabled={saving || seasonQuery.isPending || !currentSeason}
+        className="h-12"
+      >
         {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create player
       </Button>
     </div>
