@@ -49,6 +49,7 @@ function AdminLogin() {
       title="Academy Owner Login"
       description="Manage academy settings, billing, branding, managers, coaches, players, evaluations, and reports."
       forgotPasswordHref="/forgot-password"
+      clearSessionOnMount
       footer="Academy Manager? Use the Academy Manager Login page instead."
     >
       <CredentialsForm

@@ -1,6 +1,7 @@
 "use client";
 
 import { createFileRoute, Link } from "@/lib/next-router-compat";
+import { useEffect } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import heroPitch from "@/assets/hero-pitch.jpg";
 import Image from "next/image";
+import { signOutCompletely } from "@/lib/auth";
 
 const title = "Touchline | Player development, built around your academy";
 const description =
@@ -148,6 +150,10 @@ function Brand({ light = false }: { light?: boolean }) {
 }
 
 function Landing() {
+  useEffect(() => {
+    void signOutCompletely();
+  }, []);
+
   return (
     <div className="min-h-screen overflow-hidden">
       <header className="tl-site-header sticky top-0 z-40 border-b backdrop-blur-xl">

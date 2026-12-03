@@ -46,6 +46,7 @@ function PlatformLogin() {
       title="Platform administrator"
       description="Manage academy accounts and subscription status across Touchline. This portal is restricted to platform operators."
       forgotPasswordHref="/forgot-password"
+      clearSessionOnMount
       footer="Academy owner, manager, or coach? Use your academy sign-in instead."
     >
       <CredentialsForm submitLabel="Sign in to platform" loading={loading} onSubmit={submit} />

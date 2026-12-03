@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { Link } from "@/lib/next-router-compat";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Activity, ArrowLeft, ClipboardCheck, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Label } from "@/components/ui/label";
+import { signOutCompletely } from "@/lib/auth";
 
 interface AuthShellProps {
   badge: string;
@@ -17,6 +18,7 @@ interface AuthShellProps {
   children: ReactNode;
   footer?: ReactNode;
   forgotPasswordHref?: string;
+  clearSessionOnMount?: boolean;
 }
 
 const workspaceBenefits = [
@@ -56,7 +58,21 @@ export function AuthShell({
   children,
   footer,
   forgotPasswordHref,
+  clearSessionOnMount = false,
 }: AuthShellProps) {
+  const [sessionReady, setSessionReady] = useState(!clearSessionOnMount);
+
+  useEffect(() => {
+    if (!clearSessionOnMount) return;
+    let active = true;
+    void signOutCompletely().finally(() => {
+      if (active) setSessionReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [clearSessionOnMount]);
+
   return (
     <div className="tl-auth-page">
       <div className="tl-auth-grid mx-auto grid lg:grid-cols-[minmax(0,1.05fr)_minmax(28rem,0.95fr)]">
@@ -123,7 +139,13 @@ export function AuthShell({
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-6 pt-2 sm:p-8 sm:pt-3">
-                {children}
+                {sessionReady ? (
+                  children
+                ) : (
+                  <div className="text-muted-foreground flex min-h-32 items-center justify-center gap-2 text-sm">
+                    <Loader2 className="h-4 w-4 animate-spin" /> Preparing a fresh sign-in…
+                  </div>
+                )}
                 {forgotPasswordHref && (
                   <Link
                     to={forgotPasswordHref}
